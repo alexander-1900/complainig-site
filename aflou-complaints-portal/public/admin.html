@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم الإدارية – ولاية الأفلو</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════
+       ADMIN SPECIFIC STYLES
+    ═══════════════════════════════════════════ */
+    .admin-body {
+      background: var(--gray-100);
+    }
+
+    /* Login Overlay */
+    .admin-login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      padding: 40px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      animation: modalSlideUp 0.4s ease;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .login-header h2 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--green-dark);
+      margin-top: 15px;
+    }
+
+    /* Dashboard Layout */
+    .admin-main {
+      padding: 40px 0;
+    }
+
+    .dashboard-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--gray-100);
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    /* Table Styles */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+
+    .admin-table th {
+      background: var(--gray-50);
+      padding: 15px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .admin-table td {
+      padding: 18px 15px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--gray-100);
+      vertical-align: middle;
+    }
+
+    .admin-table tr:hover {
+      background: var(--green-xlight);
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .status-pending_secretary { background: #e0f2fe; color: #0369a1; }
+    .status-pending_governor { background: #fef3c7; color: #92400e; }
+    .status-resolved { background: #dcfce7; color: #166534; }
+    .status-spam { background: #fee2e2; color: #991b1b; }
+
+    /* Action Buttons */
+    .btn-action-sm {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: white;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .btn-action-sm:hover {
+      background: var(--gray-100);
+      transform: translateY(-1px);
+    }
+
+    .btn-details { color: var(--green); border-color: var(--green); }
+    .btn-resolve { background: var(--green) !important; color: white !important; border: none; }
+
+    /* Details Modal */
+    .modal-content {
+      background: white;
+      max-width: 800px;
+      width: 95%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      animation: modalSlideUp 0.3s ease;
+      margin: 20px auto;
+    }
+
+    .modal-header {
+      padding: 20px 25px;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .close-modal {
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: var(--gray-400);
+    }
+
+    .modal-body {
+      padding: 30px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+    }
+
+    .detail-full-width {
+      grid-column: span 2;
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .detail-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .detail-box {
+      background: var(--gray-50);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--text-primary);
+    }
+
+    .download-anchor {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      background: var(--green-light);
+      color: var(--green);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: var(--transition);
+    }
+
+    .download-anchor:hover {
+      background: var(--green);
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      .details-grid { grid-template-columns: 1fr; }
+      .detail-full-width { grid-column: span 1; }
+      .dashboard-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+  <!-- ══════════════════════════════════════════
+       ADMIN LOGIN OVERLAY
+  ══════════════════════════════════════════ -->
+  <div class="admin-login-overlay" id="login-overlay">
+    <div class="login-card">
+      <div class="login-header">
+        <img src="images/logo.png" alt="Logo" style="width: 80px;">
+        <h2>دخول المسؤولين</h2>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px;">يرجى إدخال بيانات الاعتماد للوصول للوحة التحكم</p>
+      </div>
+      <form id="login-form">
+        <div class="field-group" style="margin-bottom: 20px;">
+          <label class="field-label">اسم المستخدم</label>
+          <input type="text" id="username" class="field-input" placeholder="اسم المستخدم" required>
+        </div>
+        <div class="field-group" style="margin-bottom: 25px;">
+          <label class="field-label">كلمة المرور</label>
+          <input type="password" id="password" class="field-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-submit" style="width: 100%; justify-content: center;" id="login-btn">تسجيل الدخول</button>
+        <p id="login-error" style="color: var(--red); font-size: 0.85rem; font-weight: 700; text-align: center; margin-top: 15px; display: none;"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       ADMIN HEADER
+  ══════════════════════════════════════════ -->
+  <header class="main-header" id="admin-header" style="display: none; padding: 15px 0;">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <img src="images/logo.png" alt="Logo" style="width: 45px;">
+        <div style="color: white;">
+          <h1 style="font-size: 1.1rem; font-weight: 800;">لوحة تسيير الشكاوى</h1>
+          <p style="font-size: 0.75rem; color: var(--gold); font-weight: 600;" id="display-profile">جاري التحميل...</p>
+        </div>
+      </div>
+      <button class="btn-submit" style="background: var(--red); padding: 8px 20px; font-size: 0.85rem;" id="logout-btn">
+        تسجيل الخروج
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       DASHBOARD MAIN
+  ══════════════════════════════════════════ -->
+  <main class="admin-main" id="admin-dashboard" style="display: none;">
+    <div class="container">
+      <div class="dashboard-card">
+        <div class="dashboard-header">
+          <div>
+            <h3 style="font-size: 1.2rem; font-weight: 900; color: var(--green-dark);">قائمة الشكاوى الواردة</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">إدارة ومعالجة الشكاوى الموجهة لمكتب الوالي</p>
+          </div>
+          <div style="background: var(--green-xlight); padding: 10px 20px; border-radius: 50px; font-weight: 800; color: var(--green);">
+            إجمالي الحالات: <span id="total-count">0</span>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>كود التتبع</th>
+                <th>الموضوع</th>
+                <th>التاريخ</th>
+                <th>النوع</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="complaints-tbody">
+              <!-- JS Injected -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════════════════════════════════════
+       DETAILS MODAL
+  ══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="details-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-size: 1.2rem; font-weight: 900; color: var(--green-dark);">تفاصيل الشكوى الكاملة</h3>
+        <span class="close-modal" id="close-modal-btn">&times;</span>
+      </div>
+      <div class="modal-body" id="details-body">
+        <!-- JS Injected -->
+      </div>
+    </div>
+  </div>
+
+  <script src="js/admin-script.js"></script>
+</body>
+</html>
